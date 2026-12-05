@@ -1,0 +1,9 @@
+LASI (6 shared variables): test AUC 0.753 | threshold from LASI training data 0.495
+NHANES file: 3289 participants aged >=45 | HbA1c missing: 130
+Complete cases on the 6 variables + HbA1c: n = 2580 (excluded 579)
+Diabetes (HbA1c >= 6.5%): 547 (21.2%)
+NHANES AUC 0.662 (95% CI 0.636-0.687)
+At the LASI-derived threshold 0.495: sensitivity 0.971, specificity 0.121, PPV 0.229, flagged 89.9%
+Calibration (uncalibrated): Brier 0.423 | mean predicted 0.720 vs observed 0.212 | intercept -2.38 slope 0.91
+Calibration (Platt-calibrated on LASI): Brier 0.182 | mean predicted 0.358 vs observed 0.212 | intercept -0.81 slope 0.94
+Medians LASI vs NHANES: waist 85.3 vs 101.7 cm | CRP 0.45 vs 2.07 mg/L | age 57 vs 62

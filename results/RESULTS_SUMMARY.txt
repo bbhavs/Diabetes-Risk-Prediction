@@ -1,0 +1,96 @@
+
+=== 1. Data and split  [0.0 min elapsed] ===
+Predictors used (14): ['dm005', 'dm003', 'residence', 'fm304s1', 'fm304s2', 'hb211', 'hb213', 'bm076', 'IDRS', 'crp', 'hb', 'bm017', 'bm018', 'hb101']
+N = 62957 | diabetes prevalence = 15.28%
+  coding dm003: {1: 26496, 2: 36461}
+  coding residence: {1: 41157, 2: 21800}
+  coding hb211: {1.0: 15408, 2.0: 4504, 3.0: 2328, 4.0: 3226, 5.0: 37422, nan: 69}
+  coding hb213: {1.0: 36735, 2.0: 4067, 3.0: 2271, 4.0: 1759, 5.0: 18065, nan: 60}
+  coding hb101: {1.0: 10484, 2.0: 52416, nan: 57}
+  coding fm304s1: {0.0: 59791, 1.0: 2960, nan: 206}
+  coding fm304s2: {0.0: 58691, 1.0: 4060, nan: 206}
+  missing % per predictor: {'fm304s1': 0.33, 'fm304s2': 0.33, 'hb211': 0.11, 'hb213': 0.1, 'bm017': 0.07, 'bm018': 0.07, 'hb101': 0.09}
+Train n = 50365 | Test n = 12592 | test diabetic = 1924
+
+=== 2. Training six models (this is the slow part: SVM and stacking take a while)  [0.0 min elapsed] ===
+  LR done
+  RF done
+  SVM done
+  XGBoost done
+  LightGBM done
+  Stacking done
+  saved table_hyperparameters.csv
+
+=== 3. Thresholds from training-set out-of-fold predictions (Youden), test performance, bootstrap CIs  [40.5 min elapsed] ===
+  Logistic Regression  AUC 0.745 (0.733-0.756)  thr 0.470  sens 0.729  spec 0.639
+  Random Forest        AUC 0.758 (0.748-0.769)  thr 0.412  sens 0.786  spec 0.604
+  SVM (RBF)            AUC 0.741 (0.729-0.752)  thr 0.138  sens 0.730  spec 0.646
+  XGBoost              AUC 0.770 (0.759-0.781)  thr 0.490  sens 0.741  spec 0.662
+  LightGBM             AUC 0.766 (0.755-0.777)  thr 0.470  sens 0.748  spec 0.653
+  Stacking Ensemble    AUC 0.770 (0.759-0.781)  thr 0.146  sens 0.743  spec 0.661
+  saved table1_model_performance.csv
+  saved table_xgboost_bootstrap_ci.csv
+  XGBoost at train-Youden threshold 0.490: {'AUC': '0.770 (0.759-0.781)', 'Sensitivity': '0.741 (0.722-0.760)', 'Specificity': '0.662 (0.653-0.671)', 'PPV': '0.283 (0.271-0.297)', 'F1': '0.410 (0.395-0.425)', 'Accuracy': '0.674 (0.666-0.683)'}
+  XGBoost at 0.50: sens 0.733 spec 0.673 PPV 0.288 | confusion TP 1411 FP 3488 FN 513 TN 7180
+  XGBoost confusion at train-Youden: TP 1425 FP 3603 FN 499 TN 7065
+  saved fig_roc_all_models.png
+
+=== 4. Platt calibration (fitted inside the TRAINING set only; test set untouched)  [85.5 min elapsed] ===
+  XGBoost (uncalibrated): Brier 0.1955  AUC 0.770  mean pred 0.418 vs observed 0.153  intercept -1.68 slope 1.02
+  XGBoost (Platt-calibrated): Brier 0.1127  AUC 0.771  mean pred 0.151 vs observed 0.153  intercept 0.06 slope 1.03
+  saved table_calibration.csv
+  saved fig_calibration.png
+  saved table_risk_bands_calibrated.csv
+
+=== 5. IDRS comparison, screening impact per 1,000, NRI/IDI, decision curves  [85.6 min elapsed] ===
+  IDRS alone AUC 0.659 (0.645-0.672)
+  saved table_idrs_cutoffs.csv
+  IDRS >=30: sens 0.979 spec 0.096 flagged 0.915
+  Model flags 0.399; matched-sensitivity IDRS cutoff 50.0; matched-referral IDRS cutoff 50.0
+  saved table_screening_impact_per_1000.csv
+                        Strategy  Flagged per 1000  True cases found  Cases missed  False alarms  Referred per case found  Sensitivity  Specificity
+XGBoost (train-Youden threshold)            399.30            113.17         39.63        286.13                     3.53         0.74         0.66
+                      IDRS >= 30            915.18            149.62          3.18        765.57                     6.12         0.98         0.10
+IDRS >= 50 (matched sensitivity)            483.48            102.53         50.27        380.96                     4.72         0.67         0.55
+   IDRS >= 50 (matched referral)            483.48            102.53         50.27        380.96                     4.72         0.67         0.55
+  XGBoost vs IDRS alone: NRI 0.686 (0.641 to 0.730), IDI 0.080 (0.075 to 0.086)
+  XGBoost vs Logistic Regression: NRI 0.437 (0.395 to 0.489), IDI 0.025 (0.020 to 0.029)
+  saved table_nri_idi.csv
+  saved table_decision_curve.csv
+  saved fig_decision_curve.png
+
+=== 6. Lab-free model (no CRP/haemoglobin) and model without sex/residence  [85.7 min elapsed] ===
+  Lab-free (no CRP or haemoglobin): AUC 0.749  delta -0.021 (-0.027 to -0.015)  sens 0.709 spec 0.669
+  Without sex and residence (12 predictors): AUC 0.764  delta -0.006 (-0.008 to -0.003)  sens 0.709 spec 0.686
+  saved table_variants_labfree_ablation.csv
+
+=== 7. Cross-validation on the training set and clustered (PSU) cross-validation  [87.0 min elapsed] ===
+  saved fig_cv_roc.png
+  5-fold CV (training set) AUC 0.767 +/- 0.005
+  PSUs (first 7 digits of prim_key): 2398
+  saved table_groupkfold.csv
+  StratifiedKFold AUC 0.769 +/- 0.004 | GroupKFold(PSU) AUC 0.768 +/- 0.005 | difference -0.000
+
+=== 8. Subgroups (test set, train-Youden threshold)  [87.7 min elapsed] ===
+  saved table_subgroups.csv
+                       Group     N  Prevalence %   AUC  Sensitivity  Specificity   PPV
+                     Overall 12592        15.280 0.770        0.741        0.662 0.283
+                 Sex: Female  7213        14.904 0.779        0.736        0.681 0.287
+                   Sex: Male  5379        15.784 0.757        0.747        0.638 0.279
+                  Age: 60-74  4361        17.725 0.772        0.816        0.589 0.300
+                  Age: 45-59  6030        14.942 0.761        0.711        0.667 0.273
+                    Age: 75+  1035        14.396 0.747        0.705        0.673 0.266
+                    Age: <45  1166         8.662 0.788        0.475        0.876 0.267
+            Residence: Rural  8275        11.299 0.767        0.616        0.766 0.252
+            Residence: Urban  4317        22.909 0.724        0.858        0.432 0.310
+     IDRS group: High (>=60)  2517        26.659 0.682        0.918        0.263 0.312
+IDRS group: Moderate (30-59)  9007        13.467 0.760        0.664        0.716 0.266
+       IDRS group: Low (<30)  1068         3.745 0.719        0.100        0.974 0.129
+      Anaemia: Anaemia (WHO)  3907        14.359 0.788        0.708        0.728 0.304
+         Anaemia: No anaemia  8685        15.694 0.762        0.754        0.632 0.276
+
+=== 9. SHAP (final XGBoost fitted on training set)  [87.7 min elapsed] ===
+  SHAP step failed (everything else is unaffected): ModuleNotFoundError("No module named 'shap'")
+
+=== 10. Deployed model: Platt-calibrated XGBoost fitted on all participants  [87.7 min elapsed] ===
+  saved xgboost_diabetes_model_calibrated.pkl  (features: ['dm005', 'dm003', 'residence', 'fm304s1', 'fm304s2', 'hb211', 'hb213', 'bm076', 'IDRS', 'crp', 'hb', 'bm017', 'bm018', 'hb101'])
