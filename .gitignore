@@ -1,0 +1,5 @@
+# Survey data cannot be redistributed (see README)
+*.csv
+*.xpt
+*.XPT
+__pycache__/

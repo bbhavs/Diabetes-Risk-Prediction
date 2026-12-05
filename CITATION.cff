@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the associated paper once it is published."
+title: "Diabetes screening among older adults in India: risk model and analysis code"
+authors:
+  - family-names: B
+    given-names: Bhavatharani
+  - family-names: P
+    given-names: Britney Maria Faustina
+  - family-names: M
+    given-names: Harish Siva Balaji
+  - family-names: B
+    given-names: Dharia
+  - family-names: K
+    given-names: Deepika
+  - family-names: R
+    given-names: Mahalakshmi
+  - family-names: H
+    given-names: Jemmy Christy
+repository-code: "https://github.com/bbhavs/diabetes-risk-prediction"
+license: MIT

@@ -1,0 +1,9 @@
+numpy
+pandas
+matplotlib
+joblib
+scikit-learn==1.7.2
+xgboost==2.0.3
+lightgbm
+shap
+gradio
